@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101818">
+  <meta name="description" content="A la Deriva, un RPG de cartas y combate por turnos. Explorá el Bajo del Silencio en solitario o en cooperativo por LAN.">
+  <title>A la Deriva</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell nav">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✧</span><span>A LA DERIVA</span></div>
+      <nav class="mode-tabs" aria-label="Modo de juego">
+        <button id="solo-mode" type="button" aria-pressed="true">Campaña</button>
+        <button id="lan-mode" type="button" aria-pressed="false">Cooperativo LAN</button>
+      </nav>
+      <button type="button" class="help" id="help-button" aria-label="Cómo jugar" title="Cómo jugar">?</button>
+    </div>
+  </header>
+  <main class="shell" id="game"></main>
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <dialog id="help" aria-labelledby="help-title">
+    <form method="dialog"><button class="dialog-close" aria-label="Cerrar">×</button></form>
+    <p class="eyebrow">Manual de cubierta</p>
+    <h2 id="help-title">Cómo jugar</h2>
+    <ol>
+      <li>Elegí una carta de tu mano y tocá un objetivo resaltado.</li>
+      <li>Revisá el efecto previsto y confirmá. Cada carta consume energía.</li>
+      <li>Terminá el turno para que avance la pelea. En LAN, cada tripulante vivo juega antes de que ataque el enemigo.</li>
+      <li>La energía vuelve a 3 y robás una mano nueva después del turno enemigo. Mirá su intención para decidir cuándo defenderte.</li>
+    </ol>
+  </dialog>
+</body>
+</html>

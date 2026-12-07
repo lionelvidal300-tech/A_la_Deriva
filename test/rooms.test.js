@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import test from 'node:test';
+import { makeServer } from '../server.mjs';
+
+test('LAN sessions share current state and reject stale or unauthorized actions', async t => {
+  const server = makeServer();
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const url = `http://127.0.0.1:${server.address().port}/api/rooms`;
+  const host = await (await fetch(url, { method: 'POST' })).json();
+  const room = `${url}/${host.code}`;
+  assert.equal(host.state.phase, 'waiting');
+  const guest = await (await fetch(`${room}/join`, { method: 'POST' })).json();
+  assert.equal(guest.actor, 1);
+  assert.equal(guest.state.players.length, 2);
+  assert.ok(!Object.hasOwn(guest.state.players[0], 'pile'));
+  assert.equal((await fetch(`${room}/join`, { method: 'POST' })).status, 409);
+  assert.equal((await fetch(room)).status, 403);
+  const hostHeaders = { 'x-room-token': host.token, 'content-type': 'application/json' };
+  const guestHeaders = { 'x-room-token': guest.token, 'content-type': 'application/json' };
+  const action = { version: guest.state.version, action: { type: 'end' } };
+  const end = headers => fetch(`${room}/action`, { method: 'POST', headers, body: JSON.stringify(action) });
+  assert.equal((await end(guestHeaders)).status, 409);
+  const results = await Promise.all([end(hostHeaders), end(hostHeaders)]);
+  assert.deepEqual(results.map(response => response.status).sort(), [200, 409]);
+  const latest = await (await fetch(room, { headers: guestHeaders })).json();
+  assert.equal(latest.state.active, 1);
+  assert.equal(latest.state.version, guest.state.version + 1);
+  assert.equal((await fetch(room, { method: 'DELETE', headers: guestHeaders })).status, 200);
+  assert.equal((await fetch(room, { headers: hostHeaders })).status, 404);
+});
