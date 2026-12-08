@@ -1,3 +1,11 @@
+# Revisión de interfaces x0.1.1
+
+- Se fijó la actividad Android en horizontal desde el manifiesto y se volvió a solicitar ese modo al iniciar y al recuperar la aplicación. El título cinematográfico se compone en una sola línea y el arranque permite omitir la transición.
+- El diseño táctil usa áreas que se ajustan a la densidad de Android, controles de alto contraste, navegación móvil con menos altura de cabecera y filtros desplegables para la colección.
+- Cinco retratos pintados y fichas de contexto se utilizan en la selección, la enciclopedia y el lobby. El editor reconstruye las identidades mediante piezas WebP de cuerpo, rostro, cabello, prendas y accesorios.
+- El combate visual tiene cinco Pilares y tres enemigos. Los ocho actores presentan guardia, preparación y golpe. La demostración reproduce efectos y sonidos de cada movimiento y sigue bloqueando los turnos jugables.
+- Pasaron las 34 rutas del proyecto con la disposición de escritorio y la táctil, y se verificó el render horizontal en 960 × 432, 960 × 540 y 1280 × 800. La prueba de sprites comprueba las tres poses por actor, sustitución de capas y pulsaciones consecutivas.
+
 # Estado de la prueba x0.1
 
 | Área | Resultado |

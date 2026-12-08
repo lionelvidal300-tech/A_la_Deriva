@@ -2,9 +2,10 @@ extends RefCounted
 
 const Kit = preload("res://scripts/ui/kit.gd")
 const STATS := ["Vitalidad","Ataque","Defensa","Agilidad","Control","Vida máxima","Energía","Daño básico","Escudo básico","Aguante de cordura","Creatividad","Aprendizaje","Rango de habilidades"]
-const CATEGORIES := ["Identidad","Origen","Cuerpo","Rostro","Ojos","Cabello","Vestimenta","Accesorios","Esencia astral","Postura","Resumen"]
+const CATEGORIES := ["Identidad","Origen","Cuerpo","Rostro","Ojos","Cabello","Vestimenta","Accesorios","Aura astral","Postura","Resumen"]
 var app
 var selected_year: int = 2024
+var origin_year: int = 2024
 var category: int = 0
 var encyclopedia: int = 0
 var draft: Dictionary = {}
@@ -14,7 +15,8 @@ var future: Array[Dictionary] = []
 var display: Control
 var fields: VBoxContainer
 var name_tag: Label
-var model_hint: Label
+var undo_button: Button
+var redo_button: Button
 var astral: bool = false
 var face_up: bool = false
 var facing: int = 1
@@ -47,27 +49,34 @@ func pick(year: int) -> void:
 	app.open("editor")
 
 func origins() -> Control:
-	var root: VBoxContainer = app.page("Identidad / Origen","Elige tu origen","El año fija la afinidad y el color astral. Tu identidad se define después.")
-	var body := Kit.row(14)
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(body)
+	var root: VBoxContainer = app.page("Identidad / Origen","Elige tu origen")
+	var choices := Kit.row(11)
 	for entry: Dictionary in State.pillars:
 		var year: int = int(entry.year)
-		var tone: Color = State.color_of(year)
-		var card := Kit.column(12)
-		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		card.add_child(Kit.label(str(year), 51, tone, true))
-		card.add_child(Kit.label(str(entry.name),27,Kit.INK,true))
-		var preview: Control = app.portrait(State.avatar_of({"origin":year,"body":(year-2022)%4,"hair":(year-2020)%8}),true)
-		preview.custom_minimum_size.x = 100
-		card.add_child(preview)
-		var button := Kit.button("Elegir " + str(year),func() -> void: pick(year),not State.profile.is_empty(),64)
-		card.add_child(button)
-		var wrapped := Kit.panel(card)
-		wrapped.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		body.add_child(wrapped)
-	if not State.profile.is_empty():
-		root.add_child(Kit.label("Tu perfil ya tiene un origen confirmado. Puedes editar su apariencia desde Mi personaje.",22,Kit.PAPER))
+		var option := Kit.button(str(year),func() -> void: origin_year = year; app.refresh())
+		option.add_theme_color_override("font_color",State.color_of(year))
+		if year == origin_year:
+			Kit.primary(option)
+		choices.add_child(option)
+	root.add_child(choices)
+	var body := Kit.row(22)
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root.add_child(body)
+	body.add_child(app.pillar_art(origin_year))
+	var info := Kit.column(20)
+	var pillar: Dictionary = State.pillar(origin_year)
+	var visual: Dictionary = State.visual(origin_year)
+	info.add_child(Kit.marked("%d   /   %s" % [origin_year,visual.get("accent","")]))
+	info.add_child(Kit.label(str(pillar.name),52,State.color_of(origin_year),true))
+	info.add_child(Kit.label(str(visual.get("trait",pillar.description)),31,Kit.INK,true))
+	info.add_child(Kit.label(str(visual.get("memory","")),27,Kit.PAPER))
+	info.add_child(Kit.space())
+	var locked: bool = not State.profile.is_empty()
+	var use_label := "Origen confirmado" if locked else "Elegir " + str(origin_year)
+	info.add_child(Kit.primary(Kit.button(use_label,func() -> void: pick(origin_year),locked,66)))
+	var panel := Kit.panel(info,430)
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(panel)
 	return root
 
 func update(key: String, value: Variant) -> void:
@@ -136,61 +145,80 @@ func editor() -> Control:
 	if draft.is_empty():
 		draft = State.avatar_of(State.profile)
 		baseline = draft.duplicate()
-	var root: VBoxContainer = app.page("Identidad local","Construye tu identidad")
+	var root: VBoxContainer = app.page("Identidad local","Editor de personaje")
 	var body := Kit.row(16)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(body)
-	var sections := Kit.column(7)
-	sections.custom_minimum_size.x = 285
+	var sections: BoxContainer = Kit.row(10) if Kit.touch() else Kit.column(8)
+	var active_chip: Control
 	for index: int in CATEGORIES.size():
 		var destination := index
-		var button := Kit.button(("◆  " if index==category else "") + CATEGORIES[index], func() -> void:
-			category = destination
-			app.refresh()
-		, false, 47)
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var button := Kit.button(CATEGORIES[index],func() -> void: category = destination; app.refresh())
+		if Kit.touch():
+			button.custom_minimum_size.x = 176 if CATEGORIES[index].length() < 9 else 224
+		if index == category:
+			Kit.primary(button)
+			active_chip = button
 		sections.add_child(button)
-	var category_list := Kit.scroll(sections)
-	category_list.custom_minimum_size.x = 290
-	category_list.size_flags_horizontal = Control.SIZE_FILL
-	body.add_child(category_list)
+	if Kit.touch():
+		var rail := Kit.rail(sections)
+		root.add_child(rail)
+		rail.ensure_control_visible.call_deferred(active_chip)
+	else:
+		var category_list := Kit.scroll(sections)
+		category_list.custom_minimum_size.x = 275
+		category_list.size_flags_horizontal = Control.SIZE_FILL
+		body.add_child(category_list)
+	root.add_child(body)
 	var center := Kit.column(8)
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(center)
-	var view_controls := Kit.row(7)
-	view_controls.add_child(Kit.button("Astral" if not astral else "Humano",func() -> void:
+	var view_controls := Kit.row(8)
+	view_controls.add_child(Kit.button("Ver astral" if not astral else "Ver humano",func() -> void:
 		astral = not astral
 		app.refresh()
 	))
-	view_controls.add_child(Kit.button("Rostro" if not face_up else "Cuerpo",func() -> void:
+	view_controls.add_child(Kit.button("Ver rostro" if not face_up else "Ver cuerpo",func() -> void:
 		face_up = not face_up
 		app.refresh()
 	))
-	view_controls.add_child(Kit.button("Espejo",func() -> void: facing *= -1; _show()))
-	view_controls.add_child(Kit.button("Centrar",func() -> void: zoom = 1.0; face_up = false; _show()))
-	center.add_child(view_controls)
+	if not Kit.touch():
+		view_controls.add_child(Kit.button("Espejo",func() -> void: facing *= -1; _show()))
+		view_controls.add_child(Kit.button("Centrar",func() -> void: zoom = 1.0; face_up = false; _show()))
 	display = app.portrait(draft,astral)
+	display.custom_minimum_size.y = 310 if Kit.touch() else 290
 	display.mouse_filter = Control.MOUSE_FILTER_STOP
 	display.gui_input.connect(_zoom_event)
 	center.add_child(display)
-	name_tag = Kit.label("",38,Kit.GOLD,true)
+	if not Kit.touch():
+		center.add_child(view_controls)
+	name_tag = Kit.label("",33,Kit.GOLD,true)
 	name_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	center.add_child(name_tag)
-	model_hint = Kit.marked("Modelo modular de prueba")
-	model_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	center.add_child(model_hint)
-	fields = Kit.column(13)
+	fields = Kit.column(12)
 	var right := Kit.scroll(fields)
-	right.custom_minimum_size.x = 463
+	right.custom_minimum_size.x = (565 if Kit.touch() else 490)
 	right.size_flags_horizontal = Control.SIZE_FILL
-	body.add_child(Kit.panel(right))
+	var fields_panel := Kit.panel(right)
+	fields_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	if Kit.touch():
+		var touch_panel := Kit.column(10)
+		touch_panel.add_child(view_controls)
+		touch_panel.add_child(fields_panel)
+		touch_panel.custom_minimum_size.x = 620
+		body.add_child(touch_panel)
+	else:
+		body.add_child(fields_panel)
 	_fields()
 	var controls := Kit.row(11)
-	controls.add_child(Kit.button("‹  Anterior",func() -> void: category = maxi(0,category-1); app.refresh(),category == 0))
-	controls.add_child(Kit.button("Siguiente  ›",func() -> void: category = mini(CATEGORIES.size()-1,category+1); app.refresh(),category == CATEGORIES.size()-1))
-	controls.add_child(Kit.button("Deshacer",undo))
-	controls.add_child(Kit.button("Rehacer",redo))
-	controls.add_child(Kit.button("Guardar identidad",save_profile,false,64))
+	if not Kit.touch():
+		controls.add_child(Kit.button("‹  Anterior",func() -> void: category = maxi(0,category-1); app.refresh(),category == 0))
+		controls.add_child(Kit.button("Siguiente  ›",func() -> void: category = mini(CATEGORIES.size()-1,category+1); app.refresh(),category == CATEGORIES.size()-1))
+	undo_button = Kit.button("Deshacer",undo,changes.is_empty())
+	redo_button = Kit.button("Rehacer",redo,future.is_empty())
+	controls.add_child(undo_button)
+	controls.add_child(redo_button)
+	controls.add_child(Kit.primary(Kit.button("Guardar identidad",save_profile,false,70)))
 	root.add_child(controls)
 	_show()
 	return root
@@ -212,6 +240,8 @@ func _show() -> void:
 	display.set("zoom",zoom)
 	display.set("side",facing)
 	display.queue_redraw()
+	undo_button.disabled = changes.is_empty()
+	redo_button.disabled = future.is_empty()
 	name_tag.text = "%s   /   %s" % [State.tag(draft),State.pillar(int(draft.origin)).name]
 	name_tag.add_theme_color_override("font_color",State.color_of(int(draft.origin)))
 
@@ -233,7 +263,7 @@ func _slider(key: String, title: String, lower: float, upper: float, step: float
 	slider.max_value = upper
 	slider.step = step
 	slider.value = float(draft[key])
-	slider.custom_minimum_size.y = 45
+	slider.custom_minimum_size.y = Kit.target() if Kit.touch() else 49
 	slider.value_changed.connect(func(value: float) -> void:
 		var next: Variant = int(value) if key == "age" else snappedf(value,0.01)
 		label.text = "%s · %s" % [title,str(next)]
@@ -265,7 +295,7 @@ func _fields() -> void:
 			_values("eyes","Forma de ojos",["Natural","Recta","Atenta","Alzada","Suave","Cerrada"])
 			_values("eye_color","Color de ojos",["Café","Oliva","Azul","Ámbar","Violeta","Oscuro"])
 		5:
-			_values("hair","Peinado",["Corto","Volumen","Irregular","Medio","Largo","Recogido","Rapado","Sin cabello"])
+			_values("hair","Peinado",["Corto","Volumen","Largo ondulado","Bob","Hacia atrás","Rizado","Recogido","Sin cabello"])
 			_values("hair_color","Color de cabello",["Negro","Ébano","Castaño","Chocolate","Cobrizo","Dorado","Arena","Ceniza","Plata","Violeta","Verde","Vino"])
 		6:
 			_values("top","Prenda superior",["Camiseta","Chaqueta","Abrigo","Camisa","Sudadera","Viaje"])
@@ -294,25 +324,31 @@ func pillars() -> Control:
 	var body := Kit.row(20)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(body)
-	var index := Kit.column(12)
-	index.custom_minimum_size.x = 298
+	var index: BoxContainer = Kit.row(10) if Kit.touch() else Kit.column(12)
+	if not Kit.touch():
+		index.custom_minimum_size.x = 298
 	for p: Dictionary in State.pillars:
 		var year: int = int(p.year)
 		index.add_child(Kit.button("%d  /  %s" % [year,str(p.name)],func() -> void:
 			selected_year = year
 			app.refresh()
 		,false,66))
-	body.add_child(index)
+	if Kit.touch():
+		root.remove_child(body)
+		root.add_child(index)
+		root.add_child(body)
+	else:
+		body.add_child(index)
 	var center := Kit.column(10)
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(center)
-	center.add_child(app.portrait(State.avatar_of({"origin": selected_year,"body":(selected_year-2022)%4,"aura":(selected_year-2022)%4}),true))
+	center.add_child(app.pillar_art(selected_year))
 	var intro := Kit.label(str(selected_year),61,State.color_of(selected_year),true)
 	intro.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	center.add_child(intro)
 	var details := Kit.column(12)
 	var detail_scroll := Kit.scroll(details)
-	detail_scroll.custom_minimum_size.x = 620
+	detail_scroll.custom_minimum_size.x = 670 if Kit.touch() else 620
 	detail_scroll.size_flags_horizontal = Control.SIZE_FILL
 	body.add_child(Kit.panel(detail_scroll))
 	details.add_child(Kit.select(["Información","Estadísticas","Cartas","Primordiales","N/Card","Sinergia","Viajeros humanos"],encyclopedia,func(tab: int) -> void:
@@ -322,7 +358,10 @@ func pillars() -> Control:
 	details.add_child(Kit.label(str(selected.name),39,State.color_of(selected_year),true))
 	match encyclopedia:
 		0:
-			details.add_child(Kit.label(str(selected.description),28))
+			var visual: Dictionary = State.visual(selected_year)
+			details.add_child(Kit.label(str(visual.get("trait",selected.description)),30,Kit.INK,true))
+			details.add_child(Kit.label(str(selected.description),27))
+			details.add_child(Kit.label(str(visual.get("memory","")),24,Kit.PAPER))
 		1:
 			for key: String in STATS:
 				details.add_child(Kit.label(key + "   /   " + str(selected.stats.get(key,"Por definir")),24,Kit.PAPER))

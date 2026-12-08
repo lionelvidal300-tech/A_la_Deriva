@@ -28,11 +28,11 @@ El ejecutable de prueba se distribuye sin firma de código.
 ```sh
 mkdir -p build
 godot --headless --editor --path . --import
-godot --headless --path . --export-debug Android build/A-la-Deriva-Origen-x0.1-Android.apk
-apksigner verify --verbose build/A-la-Deriva-Origen-x0.1-Android.apk
+godot --headless --path . --export-debug Android build/A-la-Deriva-Origen-x0.1.1-Android.apk
+apksigner verify --verbose build/A-la-Deriva-Origen-x0.1.1-Android.apk
 ```
 
-La clave de depuración de la prueba es local. Si instalaste previamente otra compilación firmada con una clave diferente, Android puede impedir que se actualice sobre ella.
+La clave de depuración de la prueba es local. La revisión x0.1.1 utiliza el mismo identificador de aplicación y la misma clave de prueba de x0.1. El código de versión se incrementó a 2 para conservar los datos locales al instalar la actualización.
 
 ## Pruebas automáticas
 
@@ -41,3 +41,5 @@ Ejecuta la prueba con un directorio de datos nuevo para proteger la identidad pe
 ```sh
 XDG_DATA_HOME="$(mktemp -d)" godot --headless --path . --script tests/smoke.gd -- --test-ui
 ```
+
+Para verificar los recursos pintados y las poses de combate, ejecuta `godot --headless --path . --script tests/sprites.gd -- --touch-preview`.

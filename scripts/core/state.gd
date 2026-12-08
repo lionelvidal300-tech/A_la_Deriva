@@ -2,7 +2,7 @@ extends Node
 
 signal updated
 
-const VERSION := "x0.1"
+const VERSION := "x0.1.1"
 const PROGRESS := "user://origen.json"
 const TEMP := "user://origen.tmp"
 const BACKUP := "user://origen.bak"
@@ -31,12 +31,14 @@ var pillars: Array = []
 var cards: Array = []
 var lore: Array = []
 var abilities: Array = []
+var visuals: Array = []
 
 func _ready() -> void:
 	pillars = load_array("pillars")
 	cards = load_array("cards")
 	lore = load_array("lore")
 	abilities = load_array("abilities")
+	visuals = load_array("visuals")
 	_load_saved()
 	for bus: String in BUSES.values():
 		if AudioServer.get_bus_index(bus) == -1:
@@ -60,6 +62,12 @@ func pillar(year: int) -> Dictionary:
 		if int(entry.year) == year:
 			return entry
 	return pillars[0] if not pillars.is_empty() else {}
+
+func visual(year: int) -> Dictionary:
+	for entry: Dictionary in visuals:
+		if int(entry.year) == year:
+			return entry
+	return {}
 
 func color_of(year: int) -> Color:
 	return Color.html(str(pillar(year).get("color", "#C7A66B")))
@@ -143,6 +151,8 @@ func apply() -> void:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if settings.vsync else DisplayServer.VSYNC_DISABLED)
 
 func sound(kind: String = "interface", tone: float = 392.0, duration: float = 0.11) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
 	var length := int(22050.0 * duration)
 	var bytes := PackedByteArray()
 	bytes.resize(length * 2)

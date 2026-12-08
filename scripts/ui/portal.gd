@@ -2,6 +2,7 @@ extends RefCounted
 
 const Kit = preload("res://scripts/ui/kit.gd")
 var app
+var lobby_year: int = 2024
 var entry: int = 0
 var seen: int = 0
 var story_text: Label
@@ -40,76 +41,73 @@ func build(route: String) -> Control:
 func lobby() -> Control:
 	var stack := Kit.column(14)
 	var top := Kit.row(18)
-	top.add_child(Kit.marked("REVVEAL STUDIO"))
-	top.add_child(Kit.space())
-	var version := Kit.marked("x0.1   /   PRUEBA DE INTERFACES")
-	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	top.add_child(version)
+	var studio := Kit.marked("REVVEAL STUDIO")
+	top.add_child(studio)
+	var build := Kit.marked(State.VERSION)
+	build.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	top.add_child(build)
 	stack.add_child(top)
 	stack.add_child(Kit.line())
-	var composition := Kit.row(47)
+	var composition := Kit.row(31)
 	composition.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	stack.add_child(composition)
-	var menu := Kit.column(10)
-	menu.custom_minimum_size.x = 547
-	var title := Kit.label("A LA\nDERIVA", 107, Kit.INK, true)
-	title.add_theme_constant_override("line_spacing", -28)
-	menu.add_child(title)
-	menu.add_child(Kit.label("[ Origen ]", 34, Kit.GOLD, true))
-	if State.profile.is_empty():
-		menu.add_child(app.go("Crear mi identidad  →", "origin" if State.intro_seen else "story", 68))
-	else:
-		menu.add_child(Kit.line())
-	var links: Array = [
-		["Campaña individual","campaign"], ["Multijugador LAN","lan"],
-		["Mi personaje",("origin" if State.intro_seen else "story") if State.profile.is_empty() else "editor"], ["Los Cinco Pilares","pillars"],
-		["Archivo de cartas","archive"], ["Ajustes","settings"], ["Créditos","credits"]
-	]
-	for pair: Array in links:
-		var button: Button = app.go(pair[0],pair[1],51)
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		menu.add_child(button)
-	menu.add_child(Kit.button("Salir", app.back, false, 51))
-	var navigation := Kit.scroll(menu)
-	navigation.custom_minimum_size.x = 585
-	navigation.size_flags_horizontal = Control.SIZE_FILL
+	var navigation := Kit.column(14)
+	navigation.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	navigation.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	navigation.size_flags_stretch_ratio = 1.35
 	composition.add_child(navigation)
-	var right := Kit.column(7)
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	composition.add_child(right)
+	navigation.add_child(Kit.label("A LA DERIVA",86 if Kit.touch() else 105,Kit.INK,true))
+	navigation.add_child(Kit.label("[Origen]",35,Kit.GOLD,true))
+	var menu := GridContainer.new()
+	menu.columns = 2
+	menu.add_theme_constant_override("h_separation",13)
+	menu.add_theme_constant_override("v_separation",13)
+	var my_path: String = ("origin" if State.intro_seen else "story") if State.profile.is_empty() else "editor"
+	var entries: Array = [
+		["Campaña","campaign"],["Multijugador LAN","lan"],
+		["Crear identidad" if State.profile.is_empty() else "Mi personaje",my_path],["Los Cinco Pilares","pillars"],
+		["Combate 2D","combat"],["Archivo de cartas","archive"],
+		["Ajustes","settings"],["Créditos","credits"]
+	]
+	for pair: Array in entries:
+		var button: Button = app.go(pair[0],pair[1],64)
+		if pair[1] == my_path:
+			Kit.primary(button)
+		menu.add_child(button)
+	navigation.add_child(menu)
+	navigation.add_child(Kit.label("«"+app.QUOTE+"»",24,Kit.PAPER,true))
+	var display := Kit.column(10)
+	display.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	display.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	composition.add_child(display)
 	if State.profile.is_empty():
-		var lights := HBoxContainer.new()
-		lights.alignment = BoxContainer.ALIGNMENT_CENTER
-		lights.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		for index: int in 5:
-			var year: int = 2022 + index
-			var look: Dictionary = State.avatar_of({"origin": year, "body":index%4, "top":index, "hair":index+1,"aura":index%4})
-			var silhouette: Control = app.portrait(look,true)
-			silhouette.custom_minimum_size = Vector2(82,240)
-			silhouette.modulate = Color(1,1,1,0.45)
-			lights.add_child(silhouette)
-		right.add_child(lights)
-		var text := Kit.label("Cinco desconocidos. Cinco años.", 38, Kit.INK, true)
-		text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		right.add_child(text)
+		var year_choice := Kit.select(State.pillars.map(func(entry: Dictionary) -> String: return "%d · %s" % [int(entry.year),entry.name]),lobby_year-2022,func(index: int) -> void:
+			lobby_year = index+2022
+			app.refresh()
+		)
+		display.add_child(app.pillar_art(lobby_year))
+		display.add_child(year_choice)
 	else:
-		right.add_child(app.portrait(State.profile, true))
-		var profile_label := Kit.label(State.tag(State.profile), 54, State.color_of(int(State.profile.origin)), true)
+		display.add_child(app.portrait(State.profile,true))
+		var profile_label := Kit.label(State.tag(State.profile),52,State.color_of(int(State.profile.origin)),true)
 		profile_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		right.add_child(profile_label)
-		var descriptor := Kit.marked("%d  /  %s" % [int(State.profile.origin), State.pillar(int(State.profile.origin)).name])
+		display.add_child(profile_label)
+		var descriptor := Kit.marked("%d  /  %s" % [int(State.profile.origin),State.pillar(int(State.profile.origin)).name])
 		descriptor.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		right.add_child(descriptor)
-	var quote := Kit.label("«" + app.QUOTE + "»", 24, Kit.PAPER, true)
-	quote.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	stack.add_child(quote)
+		display.add_child(descriptor)
 	stack.add_child(Kit.line())
-	var base := Kit.row(15)
-	base.add_child(Kit.marked("Creative Revveal"))
-	base.add_child(Kit.space())
+	var footer := Kit.row(15)
+	var quit := Kit.button("Salir",app.back,false,50)
+	quit.custom_minimum_size.x = 238 if Kit.touch() else 145
+	quit.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	footer.add_child(quit)
+	footer.add_child(Kit.space())
 	if OS.is_debug_build():
-		base.add_child(app.go("Pruebas de interfaces  ·  F2", "lab", 44))
-	stack.add_child(base)
+		var dev: Button = app.go("Pruebas de interfaces","lab",48)
+		dev.custom_minimum_size.x = 380 if Kit.touch() else 285
+		dev.size_flags_horizontal = Control.SIZE_SHRINK_END
+		footer.add_child(dev)
+	stack.add_child(footer)
 	return stack
 
 func campaign() -> Control:
@@ -125,7 +123,7 @@ func campaign() -> Control:
 	menu.add_child(app.go("Reproducir introducción", "story"))
 	menu.add_child(app.go("Preportada individual", "precover"))
 	body.add_child(Kit.panel(menu))
-	body.add_child(app.portrait(State.profile, true))
+	body.add_child(app.pillar_art(2024,true) if State.profile.is_empty() else app.portrait(State.profile,true))
 	return page
 
 func slots() -> Control:
@@ -146,7 +144,7 @@ func slots() -> Control:
 func story() -> Control:
 	var root := Kit.column(15)
 	var top := Kit.row(14)
-	top.add_child(Kit.button("‹  Regresar", app.back))
+	top.add_child(Kit.button("‹  Regresar",app.back))
 	top.add_child(Kit.space())
 	story_index = Kit.marked("")
 	top.add_child(story_index)
@@ -157,12 +155,12 @@ func story() -> Control:
 	mosaic = Kit.row(14)
 	for kind: String in ["earth","room","lives","paths","zero"]:
 		var image := Kit.graphic("res://assets/backgrounds/%s.webp" % kind)
-		image.custom_minimum_size.y = 186
+		image.custom_minimum_size.y = 126 if Kit.touch() else 186
 		image.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		mosaic.add_child(image)
 	root.add_child(mosaic)
 	var body := Kit.column(16)
-	story_title = Kit.label("", 54, Kit.INK, true)
+	story_title = Kit.label("",43 if Kit.touch() else 54,Kit.INK,true)
 	body.add_child(story_title)
 	story_text = Kit.label("", 29)
 	story_text.add_theme_font_override("font", Kit.HEADING)
@@ -170,8 +168,7 @@ func story() -> Control:
 	story_text.mouse_filter = Control.MOUSE_FILTER_STOP
 	story_text.gui_input.connect(func(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			_next()
-		elif event is InputEventScreenTouch and event.pressed:
+			story_text.accept_event()
 			_next()
 	)
 	body.add_child(story_text)
@@ -187,7 +184,7 @@ func story() -> Control:
 	)
 	controls.add_child(story_play)
 	controls.add_child(Kit.button("Historial", _show_history))
-	story_next = Kit.button("Siguiente  →", _next)
+	story_next = Kit.primary(Kit.button("Siguiente  →",_next))
 	controls.add_child(story_next)
 	root.add_child(controls)
 	var credit := Kit.label("Ilustraciones de apoyo provisionales", 18, Kit.PAPER)
@@ -277,7 +274,7 @@ func credits() -> Control:
 	root.add_child(columns)
 	var identity_box := Kit.column(15)
 	identity_box.add_child(Kit.label("[Origen]", 46, Kit.GOLD, true))
-	identity_box.add_child(Kit.label("x0.1 — Prueba de interfaces", 28))
+	identity_box.add_child(Kit.label(State.VERSION + " · Prueba de interfaces",28))
 	var logo: String = "res://assets/branding/creative_revveal_logo.png"
 	if ResourceLoader.exists(logo):
 		var image := Kit.graphic(logo, false)
@@ -303,7 +300,7 @@ func credits() -> Control:
 
 func lan(route: String) -> Control:
 	var data: Dictionary = {
-		"lan": ["Multijugador LAN","Interfaces de red local. Las conexiones están bloqueadas en x0.1."],
+		"lan": ["Multijugador LAN","Prepara una sala de prueba. Las conexiones están bloqueadas en esta versión."],
 		"lan_create": ["Crear sala","Prepara una configuración de prueba y consulta la sala de espera local."],
 		"lan_search": ["Buscar salas","La detección de dispositivos está pendiente."],
 		"lan_direct": ["Conexión directa","Valida una dirección local de ejemplo. La conexión permanecerá bloqueada."]
@@ -323,7 +320,7 @@ func lan(route: String) -> Control:
 		for pair: Array in [["Crear sala","lan_create"],["Buscar salas","lan_search"],["Conexión directa","lan_direct"]]:
 			left.add_child(app.go(pair[0],pair[1]))
 		left.add_child(Kit.button("Información sobre LAN", func() -> void: app.notice("Red local","La vista de prueba prepara tanto Android como PC para actuar como anfitrión o participante.")))
-		right.add_child(app.portrait(State.profile,true))
+		right.add_child(app.pillar_art(2024,true) if State.profile.is_empty() else app.portrait(State.profile,true))
 	elif route == "lan_create":
 		left.add_child(Kit.marked("Nombre de la sala"))
 		var room := Kit.field("Nombre de sala",room_name,28)
@@ -334,7 +331,7 @@ func lan(route: String) -> Control:
 		left.add_child(Kit.label("Anfitrión · " + State.tag(State.profile),24))
 		left.add_child(app.go("Ver sala de espera de prueba", "lan_wait"))
 		left.add_child(Kit.button("Crear conexión  ·  Bloqueada",Callable(),true))
-		right.add_child(app.portrait(State.profile,true))
+		right.add_child(app.pillar_art(2024,true) if State.profile.is_empty() else app.portrait(State.profile,true))
 	elif route == "lan_search":
 		left.add_child(Kit.marked("Sala   /   Anfitrión   /   Participantes   /   Versión"))
 		left.add_child(Kit.label("Sin salas disponibles", 40, Kit.INK, true))
@@ -369,7 +366,7 @@ func precover(lan_mode: bool) -> Control:
 		var part := Kit.column(12)
 		part.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var avatar: Dictionary = main_look if i == 0 else State.avatar_of({"origin":origins[i],"age":20+i*13,"body":i%4,"top":i,"hair":i,"aura":i})
-		var model: Control = app.portrait(avatar,true)
+		var model: Control = app.portrait(avatar,true) if i == 0 and not State.profile.is_empty() else app.pillar_art(int(avatar.origin),true)
 		model.custom_minimum_size.x = 107
 		part.add_child(model)
 		var player := Kit.label(State.tag(avatar),32,State.color_of(int(avatar.origin)),true)
@@ -390,13 +387,13 @@ func precover(lan_mode: bool) -> Control:
 		root.add_child(rail)
 		var actions := Kit.row(12)
 		actions.add_child(Kit.select([1,2,3,4,5],seats-1,func(i: int) -> void: seats = i+1; app.refresh()))
-		actions.add_child(Kit.button("Cambiar Pilar de prueba",func() -> void:
+		actions.add_child(Kit.button("Cambiar Pilar",func() -> void:
 			waiting_look = main_look.duplicate()
 			waiting_look.origin = 2022 + (int(main_look.origin) - 2021) % 5
 			app.refresh()
 		))
 		actions.add_child(Kit.button("Cambiar estado",func() -> void: waiting_state_index += 1; app.refresh()))
-		actions.add_child(Kit.button("Marcar preparación",func() -> void: ready = not ready; app.refresh()))
+		actions.add_child(Kit.button("Marcar listo",func() -> void: ready = not ready; app.refresh()))
 		actions.add_child(Kit.button("Comenzar  ·  Bloqueado",Callable(),true))
 		root.add_child(actions)
 	return root

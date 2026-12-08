@@ -26,13 +26,14 @@ func _ready() -> void:
 	var skip := Kit.button("Omitir  →", finish, false, 58)
 	add_child(skip)
 	skip.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	skip.offset_left = -247
-	skip.offset_top = -104
-	skip.offset_right = -60
-	skip.offset_bottom = -46
+	skip.offset_left = -365 if Kit.touch() else -258
+	skip.offset_top = -Kit.target() - 42
+	skip.offset_right = -55
+	skip.offset_bottom = -34
 	skip.name = "Omitir"
-	skip.grab_focus()
-	_advance()
+	if not Kit.touch():
+		skip.grab_focus()
+	_advance.call_deferred()
 
 func _status(top: String, bottom: String) -> void:
 	var bg := ColorRect.new()
@@ -50,6 +51,7 @@ func _status(top: String, bottom: String) -> void:
 		var marks := Kit.row(46)
 		stack.add_child(marks)
 		var game := Kit.label("A LA DERIVA\n[Origen]", 62, Kit.INK, true)
+		game.autowrap_mode = TextServer.AUTOWRAP_OFF
 		game.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		marks.add_child(game)
 		var spacer := ColorRect.new()
@@ -62,13 +64,16 @@ func _status(top: String, bottom: String) -> void:
 			marks.add_child(studio)
 		else:
 			var studio := Kit.label("Creative\nRevveal", 43, Kit.GOLD, true)
+			studio.autowrap_mode = TextServer.AUTOWRAP_OFF
 			studio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			marks.add_child(studio)
 	elif not top.is_empty():
 		var heading := Kit.label(top, 72, Kit.INK, true)
+		heading.autowrap_mode = TextServer.AUTOWRAP_OFF
 		heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		stack.add_child(heading)
 	var detail := Kit.marked(bottom)
+	detail.autowrap_mode = TextServer.AUTOWRAP_OFF
 	detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stack.add_child(detail)
 	visible_panel.modulate.a = 1.0 if State.settings.motion else 0.0
@@ -80,34 +85,42 @@ func _advance() -> void:
 		return
 	stage += 1
 	if stage < 4:
-		for child: Node in visible_panel.get_children():
-			child.queue_free()
+		_clear_status()
 	match stage:
 		1:
 			_status("", "Preparando el origen")
-			timer.start(1.65)
+			timer.start(0.95 if Kit.touch() else 1.45)
 		2:
 			_status("REVVEAL STUDIO", "PRESENTA")
 			State.sound("effects", 105.0, 0.65)
-			timer.start(1.9)
+			timer.start(1.25 if Kit.touch() else 1.8)
 		3:
 			_status("", "Entre la realidad y lo desconocido…")
 			# The lobby is mounted before the opening. Request the remaining texture before revealing it.
 			if ResourceLoader.exists(COVER):
 				ResourceLoader.load_threaded_request(COVER)
-			timer.start(0.55)
+			timer.start(0.35 if Kit.touch() else 0.55)
 		4:
 			if ResourceLoader.exists(COVER) and ResourceLoader.load_threaded_get_status(COVER) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 				stage -= 1
 				timer.start(0.10)
 				return
-			for child: Node in visible_panel.get_children():
-				child.queue_free()
+			if size.x <= 1.0 or size.y <= 1.0:
+				stage -= 1
+				timer.start(0.12)
+				return
+			_clear_status()
 			_reveal()
 		5:
 			_break_glass()
 		_:
 			finish()
+
+func _clear_status() -> void:
+	for child: Node in visible_panel.get_children():
+		visible_panel.remove_child(child)
+		child.queue_free()
+	visible_panel.modulate.a = 1.0
 
 func _reveal() -> void:
 	var bg := ColorRect.new()
@@ -115,11 +128,11 @@ func _reveal() -> void:
 	visible_panel.add_child(bg)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var official: bool = ResourceLoader.exists(COVER)
-	cover = Kit.graphic(COVER if official else "res://assets/backgrounds/lobby.webp", false)
+	cover = Kit.graphic(COVER if official else "res://assets/backgrounds/pillars.webp", false)
 	visible_panel.add_child(cover)
 	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	cover.pivot_offset = size * Vector2(0.50, 0.51)
-	cover.scale = Vector2.ONE if State.settings.motion else Vector2.ONE * 1.5
+	cover.scale = Vector2.ONE if State.settings.motion else Vector2.ONE * (1.24 if Kit.touch() else 1.44)
 	if not official:
 		var overlay := CenterContainer.new()
 		overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -129,19 +142,20 @@ func _reveal() -> void:
 		caption = overlay
 		var stack := Kit.column(16)
 		overlay.add_child(stack)
-		for entry: Array in [["A LA DERIVA", 110], ["[Origen]", 40], ["Portada original pendiente de importar", 23]]:
+		for entry: Array in [["A LA DERIVA",96 if Kit.touch() else 110],["[Origen]",40],["Creative Revveal    /    Revveal Studio",23]]:
 			var line := Kit.label(entry[0], entry[1], Kit.INK, true)
+			line.autowrap_mode = TextServer.AUTOWRAP_OFF
 			line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			stack.add_child(line)
 	if not State.settings.motion:
 		advance_tween = create_tween()
-		advance_tween.tween_property(cover, "scale", Vector2.ONE, 2.8).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	timer.start(1.2 if State.settings.motion else 4.0)
+		advance_tween.tween_property(cover, "scale", Vector2.ONE, 1.95 if Kit.touch() else 2.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	timer.start(0.90 if State.settings.motion else (2.45 if Kit.touch() else 3.20))
 
 func _break_glass() -> void:
 	if is_instance_valid(caption):
 		caption.hide()
-	if State.settings.motion or cover.texture == null:
+	if State.settings.motion or not is_instance_valid(cover) or cover.texture == null:
 		create_tween().tween_property(visible_panel, "modulate:a", 0.0, 0.38)
 		timer.start(0.4)
 		return

@@ -16,12 +16,21 @@ func build() -> Control:
 	var body := Kit.row(22)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(body)
-	var sidebar := Kit.column(13)
-	sidebar.custom_minimum_size.x = 381
+	var sidebar: BoxContainer = Kit.row(12) if Kit.touch() else Kit.column(13)
+	if not Kit.touch():
+		sidebar.custom_minimum_size.x = 381
 	for i: int in CATEGORIES.size():
 		var index := i
-		sidebar.add_child(Kit.button(("◆  " if i == section else "")+CATEGORIES[i],func() -> void: section = index; app.refresh(),false,62))
-	body.add_child(sidebar)
+		var button := Kit.button(CATEGORIES[i],func() -> void: section = index; app.refresh(),false,62)
+		if i == section:
+			Kit.primary(button)
+		sidebar.add_child(button)
+	if Kit.touch():
+		root.remove_child(body)
+		root.add_child(sidebar)
+		root.add_child(body)
+	else:
+		body.add_child(sidebar)
 	fields = Kit.column(17)
 	var surface := Kit.panel(Kit.scroll(fields))
 	surface.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -121,7 +130,7 @@ func _check(key: String, title: String) -> void:
 	var control := CheckButton.new()
 	control.text = title
 	control.button_pressed = bool(State.settings[key])
-	control.custom_minimum_size.y = 53
+	control.custom_minimum_size.y = Kit.target()
 	control.toggled.connect(func(value: bool) -> void:
 		State.set_option(key,value)
 		if key in ["motion","quiet","contrast","background","flashes"]:
@@ -138,7 +147,7 @@ func _slider(key: String, title: String, lower: float, upper: float, precision: 
 	slider.max_value = upper
 	slider.step = precision
 	slider.value = float(State.settings[key])
-	slider.custom_minimum_size.y = 48
+	slider.custom_minimum_size.y = Kit.target() if Kit.touch() else 52
 	var set_caption := func(amount: float) -> void: value.text = "%s   /   %s" % [title.to_upper(),str(roundi(amount*100.0))+"%" if suffix.is_empty() else str(roundi(amount))+suffix]
 	set_caption.call(slider.value)
 	slider.value_changed.connect(func(amount: float) -> void:

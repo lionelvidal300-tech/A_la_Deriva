@@ -2,6 +2,7 @@ extends RefCounted
 
 const Kit = preload("res://scripts/ui/kit.gd")
 const Orbit = preload("res://scripts/ui/orbit.gd")
+const BattleStage = preload("res://scripts/ui/battle_stage.gd")
 const ROUTES := {
 	"exploration":"Exploración","dimension":"Dimensiones","map":"Mapa","dialogue":"Diálogos y decisiones",
 	"journal":"Diario","collectibles":"Coleccionables","companions":"Compañeros","combat":"Combate por turnos",
@@ -18,6 +19,9 @@ var source: int = 1
 var destination: int = 4
 var choice: String = ""
 var journal_tab: int = 0
+var demo_year: int = 2024
+var demo_foe: int = 0
+var battle_stage: Control
 
 func _init(owner: Control) -> void:
 	app = owner
@@ -25,7 +29,8 @@ func _init(owner: Control) -> void:
 func build(route: String) -> Control:
 	match route:
 		"lab": return index()
-		"exploration", "dimension", "combat": return hud(route)
+		"combat": return battle()
+		"exploration", "dimension": return hud(route)
 		"map", "journal", "collectibles", "companions": return records(route)
 		"dialogue": return dialogue()
 		"synergy", "benefit", "natural": return mechanisms(route)
@@ -62,63 +67,64 @@ func index() -> Control:
 	root.add_child(Kit.scroll(grid))
 	return root
 
+func battle() -> Control:
+	var root: VBoxContainer = app.page("Demostración de animaciones 2D","Combate")
+	var tags := Kit.row(12)
+	root.add_child(tags)
+	var origins: Array = State.pillars.map(func(entry: Dictionary) -> String: return "%d · %s" % [int(entry.year),entry.name])
+	var player_choose := Kit.select(origins,demo_year-2022,func(index: int) -> void: demo_year = index+2022; app.refresh())
+	tags.add_child(player_choose)
+	tags.add_child(Kit.select(BattleStage.ENEMIES,demo_foe,func(index: int) -> void: demo_foe = index; app.refresh()))
+	var preview := BattleStage.new()
+	preview.custom_minimum_size.y = 360 if Kit.touch() else 485
+	preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	preview.year = demo_year
+	preview.foe = demo_foe
+	var move: Dictionary = State.visual(demo_year)
+	preview.effect = str(move.get("effect","dash"))
+	root.add_child(preview)
+	battle_stage = preview
+	var controls := Kit.row(12)
+	var perform := Kit.primary(Kit.button(str(move.get("move","Probar ataque")),func() -> void: preview.play("player")))
+	var retaliate := Kit.button("Ataque enemigo",func() -> void: preview.play("enemy"))
+	var label := Kit.label(str(move.get("trait","Selecciona un Pilar y reproduce su movimiento.")),22,Kit.PAPER)
+	perform.pressed.connect(func() -> void: label.text = "%d  /  %s" % [demo_year,str(move.get("move","Ataque"))])
+	retaliate.pressed.connect(func() -> void: label.text = "%s  /  Ataque" % BattleStage.ENEMIES[demo_foe])
+	preview.finished.connect(func(_actor: String) -> void: label.text = "En espera")
+	controls.add_child(perform)
+	controls.add_child(retaliate)
+	controls.add_child(Kit.button("Terminar turno  ·  Bloqueado",Callable(),true))
+	root.add_child(controls)
+	root.add_child(label)
+	return root
+
 func hud(route: String) -> Control:
-	var combat: bool = route == "combat"
 	var root: VBoxContainer = app.page("Vista demostrativa",str(ROUTES[route]))
-	app.ambience.call_deferred("show_art","room" if variant == 1 and not combat else ("lobby" if combat else "void"))
+	app.ambience.call_deferred("show_art","eyes" if variant == 1 else ("paths" if route == "exploration" else "rift"))
 	var top := Kit.row(14)
-	for value: String in (["Ronda —   /   Turno —","Vida —   /   Escudo —","Energía —   /   Cordura —","Luz y sombra —"] if combat else ["Vida —   /   Cordura —","Nivel —   /   Día —","Hora —   /   Clima —","Dimensión  /  "+("Vigilia" if variant==1 else "Astral")]):
-		var meter := Kit.panel(Kit.label(value,20,Kit.PAPER),290)
+	for value: String in ["Vida —   /   Cordura —","Nivel —   /   Día —","Hora —   /   Clima —","Dimensión  /  "+("Vigilia" if variant==1 else "Astral")]:
+		var meter := Kit.panel(Kit.label(value,20,Kit.PAPER),265)
 		meter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		top.add_child(meter)
 	root.add_child(top)
 	var arena := Kit.row(24)
 	arena.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root.add_child(arena)
-	arena.add_child(app.portrait(State.profile,variant != 1))
-	if combat:
-		var monster := Kit.column(10)
-		monster.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var target: Control = app.portrait(State.avatar_of({"origin":2022,"body":2,"top":2,"hair":7,"glow":0.30}),true)
-		target.modulate = Color("#bfb3b4") if targeted else Color("#747582")
-		monster.add_child(target)
-		monster.add_child(Kit.button("Objetivo de prueba seleccionado" if targeted else "Resaltar objetivo de prueba",func() -> void:
-			targeted = not targeted
-			app.refresh()
-		, selected < 0))
-		arena.add_child(monster)
-		var context := Kit.column(13)
-		context.custom_minimum_size.x = 406
-		context.add_child(Kit.marked("Escenario de demostración"))
-		context.add_child(Kit.label("Mazo —   /   Descarte —",24))
-		context.add_child(Kit.label("Primordiales · N/Card\nBeneficio · Desgracias\nSinergias · Condiciones",21,Kit.PAPER))
-		if selected >= 0:
-			context.add_child(Kit.label("Carta de origen %02d" % (selected+1),32,Kit.GOLD,true))
-			context.add_child(Kit.label("Coste · Por definir\nDescripción y acción pendientes.",22,Kit.PAPER))
-			context.add_child(Kit.button("Cancelar selección",func() -> void: selected = -1; targeted = false; app.refresh()))
-		arena.add_child(Kit.panel(context))
-		var hand := Kit.row(12)
-		for i: int in 5:
-			var index := i
-			hand.add_child(Kit.button(("◆  " if selected == i else "")+"Carta %02d" % (i+1),func() -> void:
-				selected = index
-				app.refresh()
-			,false,92))
-		hand.add_child(Kit.button("Terminar turno  ·  Bloqueado",Callable(),true,92))
-		root.add_child(hand)
+	if State.profile.is_empty():
+		arena.add_child(app.pillar_art(2024,true))
 	else:
-		var details := Kit.column(15)
-		details.custom_minimum_size.x = 430
-		details.add_child(Kit.marked("Dimensión actual"))
-		details.add_child(Kit.label("Vigilia" if variant==1 else "Astral",46,Kit.INK,true))
-		details.add_child(Kit.label("Visualización de iluminación y de la información del personaje.",24,Kit.PAPER))
-		details.add_child(Kit.button("Demostrar cambio de mirada",func() -> void: variant = 1-variant; app.refresh()))
-		details.add_child(Kit.button("Viajar  ·  Bloqueado",Callable(),true))
-		arena.add_child(Kit.panel(details))
-		var footer := Kit.row(10)
-		for pair: Array in [["Mapa","map"],["Diario","journal"],["Compañeros","companions"],["Pausa","pause"]]:
-			footer.add_child(app.go(pair[0],pair[1]))
-		root.add_child(footer)
+		arena.add_child(app.portrait(State.profile,variant != 1))
+	var details := Kit.column(15)
+	details.custom_minimum_size.x = 475
+	details.add_child(Kit.marked("Dimensión actual"))
+	details.add_child(Kit.label("Vigilia" if variant==1 else "Astral",46,Kit.INK,true))
+	details.add_child(Kit.primary(Kit.button("Cambiar mirada",func() -> void: variant = 1-variant; app.refresh())))
+	details.add_child(Kit.button("Viajar  ·  Bloqueado",Callable(),true))
+	arena.add_child(Kit.panel(details))
+	var footer := Kit.row(10)
+	for pair: Array in [["Mapa","map"],["Diario","journal"],["Compañeros","companions"],["Pausa","pause"]]:
+		footer.add_child(app.go(pair[0],pair[1]))
+	root.add_child(footer)
 	return root
 
 func records(route: String) -> Control:

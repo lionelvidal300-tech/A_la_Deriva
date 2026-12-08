@@ -10,9 +10,15 @@ const Archive = preload("res://scripts/ui/archive.gd")
 const Lab = preload("res://scripts/ui/lab.gd")
 const Settings = preload("res://scripts/ui/settings.gd")
 const QUOTE := "No todos los que buscan despertar desean volver a la realidad"
-const BACKGROUNDS := {"lobby":"lobby","campaign":"void","slots":"void","story":"earth","origin":"void",
-	"editor":"lobby","pillars":"void","archive":"room","decks":"room","lan":"void","lan_create":"void",
-	"lan_search":"void","lan_direct":"void","lan_wait":"void","precover":"void","settings":"room","credits":"zero"}
+const BACKGROUNDS := {
+	"lobby":"lobby", "campaign":"paths", "slots":"room", "story":"earth", "origin":"pillars",
+	"editor":"room", "pillars":"void", "archive":"lives", "decks":"eyes", "lan":"meeting",
+	"lan_create":"void", "lan_search":"paths", "lan_direct":"earth", "lan_wait":"meeting",
+	"precover":"paths", "settings":"room", "credits":"zero", "lab":"rift", "map":"paths",
+	"journal":"room", "collectibles":"lives", "companions":"meeting", "combat":"battle",
+	"dialogue":"zero", "victory":"pillars", "defeat":"fall", "outcome":"paths",
+	"pause":"lobby", "synergy":"lives", "benefit":"rift", "natural":"eyes", "help":"void"
+}
 
 var stage: Control
 var ambience: Control
@@ -34,6 +40,9 @@ var quitting: bool = false
 
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
+	if OS.has_feature("android"):
+		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_LANDSCAPE)
+		get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	theme = Kit.theme()
 	portal = Portal.new(self)
 	identity = Identity.new(self)
@@ -110,7 +119,7 @@ func enter_feature(feature: String, route: String) -> void:
 	if State.allowed(feature):
 		open(route)
 	else:
-		notice("Función bloqueada", "Esta función todavía no está disponible en la versión x0.1.")
+		notice("Función bloqueada", "Disponible en una fase futura. Versión de prueba " + State.VERSION + ".")
 
 func back() -> void:
 	if is_instance_valid(modal) and modal.visible:
@@ -161,8 +170,12 @@ func _notification(what: int) -> void:
 		State.save()
 		if is_instance_valid(audio):
 			audio.stream_paused = true
-	elif what == NOTIFICATION_APPLICATION_RESUMED and is_instance_valid(audio):
-		audio.stream_paused = false
+	elif what == NOTIFICATION_APPLICATION_RESUMED:
+		if OS.has_feature("android"):
+			DisplayServer.screen_set_orientation(DisplayServer.SCREEN_LANDSCAPE)
+		_apply_safe_margins.call_deferred()
+		if is_instance_valid(audio):
+			audio.stream_paused = false
 
 func _apply_safe_margins() -> void:
 	if not is_instance_valid(content) or not OS.has_feature("android"):
@@ -170,6 +183,8 @@ func _apply_safe_margins() -> void:
 	var safe: Rect2i = DisplayServer.get_display_safe_area()
 	var physical: Vector2i = DisplayServer.screen_get_size()
 	if safe.size.x == 0 or physical.x == 0 or physical.y == 0:
+		return
+	if (physical.x > physical.y) != (size.x > size.y):
 		return
 	var scale: Vector2 = size / Vector2(physical)
 	content.add_theme_constant_override("margin_left",maxi(60,roundi(safe.position.x*scale.x)+20))
@@ -183,7 +198,7 @@ func notice_scroll(title: String, lines: Array[String]) -> void:
 	for line: String in lines:
 		transcript.add_child(Kit.label(line,24))
 	var scroll := Kit.scroll(transcript)
-	scroll.custom_minimum_size = Vector2(790,370)
+	scroll.custom_minimum_size = Vector2(minf(1130.0,size.x - 160.0),minf(410.0,size.y * 0.43))
 	modal.add_child(scroll)
 	modal.reset_size()
 
@@ -197,11 +212,14 @@ func confirm(title: String, text: String, action: Callable, yes: String = "Confi
 		previous.queue_free()
 	var dialog := ConfirmationDialog.new()
 	dialog.title = title
+	dialog.theme = Kit.theme()
 	dialog.dialog_text = text
 	dialog.ok_button_text = yes
 	dialog.cancel_button_text = no
 	dialog.get_cancel_button().visible = not one
-	dialog.min_size = Vector2i(560, 190)
+	dialog.min_size = Vector2i(800,250) if Kit.touch() else Vector2i(600,200)
+	for action_button: Button in [dialog.get_ok_button(), dialog.get_cancel_button()]:
+		action_button.custom_minimum_size.y = Kit.target()
 	dialog.transient = true
 	dialog.exclusive = true
 	dialog.confirmed.connect(func() -> void:
@@ -232,10 +250,10 @@ func _render() -> void:
 	ambience.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	content = MarginContainer.new()
 	content.name = "Contenido"
-	content.add_theme_constant_override("margin_left", 60)
-	content.add_theme_constant_override("margin_right", 60)
-	content.add_theme_constant_override("margin_top", 37)
-	content.add_theme_constant_override("margin_bottom", 35)
+	content.add_theme_constant_override("margin_left", 44 if Kit.touch() else 64)
+	content.add_theme_constant_override("margin_right", 44 if Kit.touch() else 64)
+	content.add_theme_constant_override("margin_top", 27 if Kit.touch() else 38)
+	content.add_theme_constant_override("margin_bottom", 25 if Kit.touch() else 38)
 	stage.add_child(content)
 	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_apply_safe_margins()
@@ -255,10 +273,10 @@ func _render() -> void:
 	_restore_focus.call_deferred(content)
 
 func _fade_content() -> void:
-	if State.settings.motion:
+	if State.settings.motion or Kit.touch():
 		return
 	transitioning = true
-	content.modulate.a = 0.35
+	content.modulate.a = 0.80
 	current_tween = create_tween()
 	current_tween.tween_property(content,"modulate:a",1.0,0.23)
 	current_tween.finished.connect(func() -> void: transitioning = false)
@@ -269,7 +287,7 @@ func _record_focus() -> void:
 		remembered_focus[active] = node.text
 
 func _restore_focus(root: Control) -> void:
-	if not is_instance_valid(root) or not root.is_inside_tree():
+	if Kit.touch() or not is_instance_valid(root) or not root.is_inside_tree():
 		return
 	if remembered_focus.has(active) and _focus_text(root,str(remembered_focus[active])):
 		return
@@ -296,22 +314,27 @@ func _focus_first(root: Node) -> bool:
 	return false
 
 func page(section: String, title: String, note: String = "") -> VBoxContainer:
-	var screen := Kit.column(20)
+	var screen := Kit.column(12 if Kit.touch() else 19)
 	var mast := Kit.row(20)
-	var back_button := Kit.button("‹  Regresar", back, false, 52)
+	var back_button := Kit.button("‹  Regresar",back,false,52)
+	back_button.custom_minimum_size.x = 245 if Kit.touch() else 182
 	back_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	mast.add_child(back_button)
-	mast.add_child(Kit.space())
-	var brand := Kit.marked("A LA DERIVA  /  [Origen]     ·     x0.1")
-	brand.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	mast.add_child(brand)
+	var heading := Kit.column(2)
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if not section.is_empty():
+		heading.add_child(Kit.marked(section))
+	heading.add_child(Kit.label(title,52 if Kit.touch() else 62,Kit.INK,true))
+	mast.add_child(heading)
+	if not Kit.touch():
+		var brand := Kit.marked("A LA DERIVA   /   [Origen]")
+		brand.size_flags_horizontal = Control.SIZE_SHRINK_END
+		brand.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		mast.add_child(brand)
 	screen.add_child(mast)
 	screen.add_child(Kit.line())
-	if not section.is_empty():
-		screen.add_child(Kit.marked(section))
-	screen.add_child(Kit.label(title, 65, Kit.INK, true))
 	if not note.is_empty():
-		screen.add_child(Kit.label(note, 23, Kit.PAPER))
+		screen.add_child(Kit.label(note,23,Kit.PAPER))
 	return screen
 
 func go(label: String, route: String, height: int = 56) -> Button:
@@ -323,6 +346,14 @@ func portrait(look: Dictionary, astral: bool = false) -> Control:
 	node.set("astral", astral)
 	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	node.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	node.custom_minimum_size = Vector2(170, 240)
+	node.custom_minimum_size = Vector2(120, 210) if Kit.touch() else Vector2(170, 240)
 	node.clip_contents = true
+	return node
+
+func pillar_art(year: int, full: bool = false) -> TextureRect:
+	var path := "res://assets/characters/combat/pillar_%d_0.webp" % year if full else "res://assets/characters/pillars/%d.webp" % year
+	var node := Kit.graphic(path,false)
+	node.custom_minimum_size = Vector2(112,205)
+	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	node.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	return node

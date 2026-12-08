@@ -18,6 +18,7 @@ var draft: Array = []
 var draft_pos: int = -1
 var draft_card: Dictionary = {}
 var draft_loaded: bool = false
+var filter_open: bool = false
 
 func _init(owner: Control) -> void:
 	app = owner
@@ -31,7 +32,9 @@ func card_widget(card: Dictionary, action: Callable) -> Control:
 	var shell := Button.new()
 	var dossier: bool = card.category in ["N/Card","Habilidad natural"]
 	var alternative: bool = card.get("type") == "B"
-	shell.custom_minimum_size = Vector2(216,216 if dossier else 310)
+	shell.custom_minimum_size = Vector2(264 if Kit.touch() else 230,247 if dossier else 333)
+	shell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	shell.tooltip_text = str(card.name)
 	shell.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var frame := Kit.box(Color("#101019") if dossier else Color("#15131e"),tone.darkened(0.30 if alternative else 0.48))
 	if alternative:
@@ -131,15 +134,28 @@ func archive() -> Control:
 			_filter()
 		)
 		tools.add_child(node)
-	var filter_panel := Kit.panel(Kit.scroll(tools))
+	var filter_panel := Kit.panel(Kit.scroll(tools),375 if Kit.touch() else 325)
+	filter_panel.visible = not Kit.touch() or filter_open
 	layout.add_child(filter_panel)
 	var center := Kit.column(11)
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	layout.add_child(center)
+	var bar := Kit.row(14)
 	catalog_count = Kit.marked("")
-	center.add_child(catalog_count)
+	bar.add_child(catalog_count)
+	if Kit.touch():
+		var filter_button := Kit.button("Cerrar filtros" if filter_open else "Filtros",func() -> void:
+			filter_open = not filter_open
+			filter_panel.visible = filter_open
+			filter_button_name.call_deferred(bar)
+		)
+		filter_button.custom_minimum_size.x = 255
+		filter_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+		filter_button.name = "Filtros"
+		bar.add_child(filter_button)
+	center.add_child(bar)
 	catalog = GridContainer.new()
-	catalog.columns = 3
+	catalog.columns = 4 if Kit.touch() else 3
 	catalog.add_theme_constant_override("h_separation", 11)
 	catalog.add_theme_constant_override("v_separation", 13)
 	center.add_child(Kit.scroll(catalog))
@@ -147,8 +163,10 @@ func archive() -> Control:
 	var inspector := Kit.scroll(inspection)
 	inspector.custom_minimum_size.x = 470
 	inspector.size_flags_horizontal = Control.SIZE_FILL
-	layout.add_child(Kit.panel(inspector))
-	root.add_child(app.go("Abrir borradores de mazos  →","decks"))
+	var detail_panel := Kit.panel(inspector)
+	layout.add_child(detail_panel)
+	detail_panel.visible = not Kit.touch()
+	root.add_child(Kit.primary(app.go("Borradores de mazos  →","decks")))
 	_filter()
 	return root
 
@@ -158,7 +176,7 @@ func _filter() -> void:
 		child.queue_free()
 	var matches: Array = _available().filter(_matches)
 	for card: Dictionary in matches:
-		catalog.add_child(card_widget(card,func() -> void: picked = card; _inspect()))
+		catalog.add_child(card_widget(card,func() -> void: _select_card(card)))
 	catalog_count.text = "%d  REGISTROS" % matches.size()
 	if matches.is_empty():
 		catalog.add_child(Kit.label("Sin coincidencias.",24,Kit.PAPER))
@@ -166,6 +184,28 @@ func _filter() -> void:
 	elif picked.is_empty() or not matches.has(picked):
 		picked = matches[0]
 	_inspect()
+
+func filter_button_name(parent: Control) -> void:
+	var button := parent.get_node_or_null("Filtros") as Button
+	if button:
+		button.text = "Cerrar filtros" if filter_open else "Filtros"
+
+func _select_card(card: Dictionary) -> void:
+	picked = card
+	_inspect()
+	if not Kit.touch():
+		return
+	var lines: Array[String] = [str(card.category)]
+	if card.has("year"):
+		lines.append("Pilar " + str(int(card.year)))
+	if card.get("documented",false):
+		lines.append(str(card.get("text","")))
+		lines.append(str(card.get("status","")))
+	else:
+		lines.append("Rango · Por definir")
+		lines.append("Coste · Por definir")
+		lines.append("Datos oficiales pendientes.")
+	app.notice_scroll(str(card.name),lines)
 
 func _inspect() -> void:
 	for child: Node in inspection.get_children():

@@ -1,0 +1,7 @@
+[
+  {"year":2022,"trait":"Sostiene el paso cuando todo cede.","memory":"Recuerda una puerta que tardó años en volver a abrirse. Desde entonces, escucha del otro lado antes de tocar.","move":"Punto de apoyo","effect":"guard","accent":"Ámbar"},
+  {"year":2023,"trait":"Mide el terreno antes de moverse.","memory":"En su memoria queda el ruido de un ventilador durante una noche de calor. Cuando el suelo cambia, se guía por sonidos así de pequeños.","move":"Suelo quebrado","effect":"ground","accent":"Verde"},
+  {"year":2024,"trait":"Encuentra el instante en que algo cambia.","memory":"Conserva la imagen de una multitud que miró hacia arriba a la vez. Le cuesta recordar qué estaba mirando.","move":"Instante decisivo","effect":"dash","accent":"Violeta"},
+  {"year":2025,"trait":"Mira dónde termina cada camino.","memory":"Recuerda revisar la otra salida incluso en lugares que conocía de memoria. Aquí lleva la cuenta de las rutas que desaparecen detrás de su espalda.","move":"Ruta cortada","effect":"arc","accent":"Rojo"},
+  {"year":2026,"trait":"Escucha cómo cambia una voz cuando la repiten.","memory":"El último sonido que recuerda de su cuarto fue una respuesta con su propia voz. Todavía quiere escuchar qué decía después.","move":"Eco de vigilia","effect":"echo","accent":"Celeste"}
+]
