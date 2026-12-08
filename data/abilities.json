@@ -1,0 +1,6 @@
+[
+  {"id":"glimpse","name":"Vistazo de gracia","text":"La vista alterna entre dos representaciones dimensionales de una misma ubicación.","status":"Vista visual · Efecto pendiente"},
+  {"id":"radar","name":"Radar de gracia","text":"Indicador de búsqueda, marcas de dirección, disponibilidad y recarga.","status":"Vista visual · Recompensas pendientes"},
+  {"id":"traveler","name":"Viajero dimensional","text":"Representación de la separación entre el cuerpo y la esencia. Incluye origen, destino y recarga cuando se definan.","status":"Vista visual · Viaje bloqueado"},
+  {"id":"time","name":"Futuro o pasado","text":"Muestra líneas de posibilidades y una advertencia sobre el límite de beneficio y las desgracias.","status":"Activación bloqueada"}
+]

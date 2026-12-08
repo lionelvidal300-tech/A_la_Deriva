@@ -1,0 +1,24 @@
+# Estado de la prueba x0.1
+
+| Área | Resultado |
+| --- | --- |
+| Apertura | Carga, presentación de estudio, alejamiento, fragmentación con UV, omisión y disolución alternativa. La portada y el monograma originales tienen sus rutas de importación; la prueba utiliza una pantalla tipográfica identificada. |
+| Identidad | Selector de cinco orígenes, editor visual modular, deshacer y rehacer, restauración, guardado local y representación coherente al abrir el lobby. |
+| Campaña | Prólogo de 16 escenas con texto progresivo, pausa, avance, historial y transición al editor. Espacios de guardado vacíos. |
+| LAN | Formularios, búsqueda vacía, validación de IP y puerto, y sala local de demostración con hasta cinco identidades de origen distinto. |
+| Archivo | Cuadrícula, búsqueda, filtros, inspección, fichas diferenciadas y borradores persistentes. Las entradas cuyos datos oficiales siguen pendientes están identificadas. |
+| Vistas técnicas | Sinergias, beneficio, desgracias y fatiga, habilidades naturales, exploración y dimensiones, mapa, diálogos y decisiones, diario, coleccionables, compañeros, combate, resultados y pausa. |
+| Preferencias | Perfiles gráficos, audio, accesibilidad, navegación, datos locales y confirmación de cambios de pantalla. Opciones como narración grabada y asignaciones de mando quedan pendientes. |
+| Bloqueos | Campaña jugable, red real, resolución de combate, progresión, exploración transitable, viajes de dimensión y recompensas. |
+
+## Comprobaciones
+
+- Prueba automatizada de 34 rutas en Godot. Verifica apertura y regreso, bloqueos, creación de identidad, actualización visual, deshacer y rehacer, persistencia, filtro, borrador y ajustes.
+- Renderizado de las 34 rutas en Linux con Compatibility en 1280 × 720, 1366 × 768, 1440 × 900 y 1500 × 675. Revisión de ancho con escala de texto normal y al 125 %.
+- Reproducción completa de la apertura en renderizado nativo con el fondo de prueba. Recuento de 48 fragmentos en calidad media y verificación de la alternativa de movimiento reducido.
+- Exportación de APK de prueba y validación de firma, manifiesto, bibliotecas nativas y archivos incluidos. Exportación y comprobación del binario PE x86-64 de Windows. La ejecución de estas exportaciones en dispositivos Android y Windows físicos queda por verificar.
+- FPS objetivo en dispositivos físicos, recortes de pantalla, suspensión de Android y precisión de los gestos quedan pendientes de validación en dispositivos.
+
+## Pendientes de contenido
+
+Consulta [Recursos y procedencia](recursos.md) para el estado de las dos imágenes originales, las vistas de los viajeros y el catálogo detallado de cartas. Las cantidades teóricas, los valores de estadísticas marcados como X y los resultados de mecánicas futuras están separados de las demostraciones.
