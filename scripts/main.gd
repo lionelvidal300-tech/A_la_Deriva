@@ -30,8 +30,10 @@ var lab: RefCounted
 var settings: RefCounted
 var current_tween: Tween
 var audio: AudioStreamPlayer
+var quitting: bool = false
 
 func _ready() -> void:
+	get_tree().auto_accept_quit = false
 	theme = Kit.theme()
 	portal = Portal.new(self)
 	identity = Identity.new(self)
@@ -130,9 +132,14 @@ func _go_back() -> void:
 		_render()
 
 func _exit() -> void:
+	if quitting:
+		return
+	quitting = true
 	State.save()
 	if is_instance_valid(audio):
 		audio.stop()
+		audio.stream = null
+		await get_tree().create_timer(0.15).timeout
 	get_tree().quit()
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -145,6 +152,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		back()
+	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
+		if is_instance_valid(identity) and identity.call("has_changes"):
+			confirm("¿Salir y descartar los cambios?", "La identidad guardada se conservará.", _exit, "Despertar", "Permanecer")
+		else:
+			_exit()
 	elif what == NOTIFICATION_APPLICATION_PAUSED:
 		State.save()
 		if is_instance_valid(audio):
