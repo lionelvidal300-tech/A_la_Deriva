@@ -17,7 +17,7 @@ godot --path .
 
 El proyecto funciona offline. Desde el lobby puedes ver el prólogo, editar y guardar una identidad ilustrada, consultar las fichas de los Pilares, probar sus animaciones de combate, editar borradores y abrir una sala local de prueba. Las compilaciones de prueba también incluyen **Pruebas de interfaces** (F2 en PC). La campaña jugable, la red y el combate real se reservan para fases posteriores.
 
-- [Descargas de prueba para Android y Windows](https://github.com/lionelvidal300-tech/A_la_Deriva/tree/entregas/x0.1)
+- [Descargas de prueba para Android y Windows](https://github.com/lionelvidal300-tech/A_la_Deriva/tree/entregas/x0.1.1)
 - [Guía de compilación](docs/compilacion.md)
 - [Estado por función y pruebas](docs/verificacion.md)
 - [Recursos, procedencia y pendientes](docs/recursos.md)

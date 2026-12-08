@@ -10,6 +10,15 @@ func check(ok: bool, description: String) -> void:
 		failures.append(description)
 		push_error(description)
 
+func find_label(node: Node, text: String) -> Label:
+	if node is Label and node.text == text:
+		return node
+	for child: Node in node.get_children():
+		var match_text := find_label(child,text)
+		if match_text:
+			return match_text
+	return null
+
 func run() -> void:
 	var state: Node = root.get_node("State")
 	state.set("settings",state.get("DEFAULTS").duplicate())
@@ -77,6 +86,8 @@ func run() -> void:
 	instance.play_opening()
 	await process_frame
 	check(is_instance_valid(instance.opening),"Apertura inicial")
+	var wordmark := find_label(instance.opening,"A LA DERIVA\n[Origen]")
+	check(wordmark != null and wordmark.autowrap_mode == TextServer.AUTOWRAP_OFF,"El título de apertura conserva la composición horizontal")
 	instance.opening.call("finish")
 	await process_frame
 	check(instance.active=="lobby" and not is_instance_valid(instance.opening),"Omisión de apertura")
