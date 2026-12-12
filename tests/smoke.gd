@@ -46,7 +46,7 @@ func run() -> void:
 	check(state.lore.size() == 16,"Escenas del prólogo")
 	check(state.cards.size() == 45 and state.abilities.size()==4,"Categorías del archivo")
 	for feature: String in ["campaign","combat","lan","exploration","travel","rewards"]:
-		check(not state.allowed(feature),"Bloqueo de " + feature)
+		check(state.allowed(feature),"Disponible: " + feature)
 	instance.home()
 	instance.open("origin")
 	await process_frame

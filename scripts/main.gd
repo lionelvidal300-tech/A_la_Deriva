@@ -9,6 +9,7 @@ const Identity = preload("res://scripts/ui/identity.gd")
 const Archive = preload("res://scripts/ui/archive.gd")
 const Lab = preload("res://scripts/ui/lab.gd")
 const Settings = preload("res://scripts/ui/settings.gd")
+const Campaign = preload("res://scripts/campaign/campaign_ui.gd")
 const QUOTE := "No todos los que buscan despertar desean volver a la realidad"
 const BACKGROUNDS := {
 	"lobby":"lobby", "campaign":"paths", "slots":"room", "story":"earth", "origin":"pillars",
@@ -17,6 +18,7 @@ const BACKGROUNDS := {
 	"precover":"paths", "settings":"room", "credits":"zero", "lab":"rift", "map":"paths",
 	"journal":"room", "collectibles":"lives", "companions":"meeting", "combat":"battle",
 	"dialogue":"zero", "victory":"pillars", "defeat":"fall", "outcome":"paths",
+	"expedition":"void", "exp_deck":"lives", "exp_journal":"room", "exp_map":"paths",
 	"pause":"lobby", "synergy":"lives", "benefit":"rift", "natural":"eyes", "help":"void"
 }
 
@@ -34,6 +36,7 @@ var identity: RefCounted
 var archive: RefCounted
 var lab: RefCounted
 var settings: RefCounted
+var campaign: RefCounted
 var current_tween: Tween
 var audio: AudioStreamPlayer
 var quitting: bool = false
@@ -49,6 +52,7 @@ func _ready() -> void:
 	archive = Archive.new(self)
 	lab = Lab.new(self)
 	settings = Settings.new(self)
+	campaign = Campaign.new(self)
 	settings.call("_apply_window", int(State.settings.window), int(State.settings.resolution))
 	resized.connect(_apply_safe_margins)
 	stage = Control.new()
@@ -93,7 +97,7 @@ func play_opening() -> void:
 		opening = null
 		stage.process_mode = Node.PROCESS_MODE_INHERIT
 		_fade_content()
-		_restore_focus.call_deferred(content)
+		_restore_focus.call_deferred()
 	)
 
 func open(route: String) -> void:
@@ -258,7 +262,9 @@ func _render() -> void:
 	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_apply_safe_margins()
 	var base: Control
-	if active in ["lobby","campaign","slots","story","lan","lan_create","lan_search","lan_direct","lan_wait","credits","precover"]:
+	if active in ["campaign","lan","expedition","exp_deck","exp_journal","exp_map"]:
+		base = campaign.call("build",active)
+	elif active in ["lobby","slots","story","lan_create","lan_search","lan_direct","lan_wait","credits","precover"]:
 		base = portal.call("build", active)
 	elif active in ["origin","editor","pillars"]:
 		base = identity.call("build", active)
@@ -270,7 +276,7 @@ func _render() -> void:
 		base = lab.call("build", active)
 	base.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	content.add_child(Kit.scroll(base))
-	_restore_focus.call_deferred(content)
+	_restore_focus.call_deferred()
 
 func _fade_content() -> void:
 	if State.settings.motion or Kit.touch():
@@ -286,12 +292,12 @@ func _record_focus() -> void:
 	if node is Button and is_instance_valid(content) and content.is_ancestor_of(node):
 		remembered_focus[active] = node.text
 
-func _restore_focus(root: Control) -> void:
-	if Kit.touch() or not is_instance_valid(root) or not root.is_inside_tree():
+func _restore_focus() -> void:
+	if Kit.touch() or not is_instance_valid(content) or not content.is_inside_tree():
 		return
-	if remembered_focus.has(active) and _focus_text(root,str(remembered_focus[active])):
+	if remembered_focus.has(active) and _focus_text(content,str(remembered_focus[active])):
 		return
-	_focus_first(root)
+	_focus_first(content)
 
 func _focus_text(root: Node, text: String) -> bool:
 	if root is Button and not root.disabled and root.text == text and root.is_visible_in_tree():
@@ -319,6 +325,7 @@ func page(section: String, title: String, note: String = "") -> VBoxContainer:
 	var back_button := Kit.button("‹  Regresar",back,false,52)
 	back_button.custom_minimum_size.x = 245 if Kit.touch() else 182
 	back_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	back_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	mast.add_child(back_button)
 	var heading := Kit.column(2)
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -329,6 +336,7 @@ func page(section: String, title: String, note: String = "") -> VBoxContainer:
 	if not Kit.touch():
 		var brand := Kit.marked("A LA DERIVA   /   [Origen]")
 		brand.size_flags_horizontal = Control.SIZE_SHRINK_END
+		brand.autowrap_mode = TextServer.AUTOWRAP_OFF
 		brand.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		mast.add_child(brand)
 	screen.add_child(mast)

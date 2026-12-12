@@ -1,0 +1,60 @@
+{
+  "chapters": [
+    {
+      "name": "La ciudad en pausa", "final_day": 100, "art": "station",
+      "scenes": [
+        {"id":"crossing","type":"trace","day":1,"art":"earth","title":"El semáforo","body":"La calle está vacía. Cuando cubres un ojo, ves a alguien cruzar con tu cara y tu modo de caminar. Cuando cubres el otro, el asfalto termina a tres pasos de tus pies.","views":["La figura cruza cada vez que la luz cambia, incluso cuando el semáforo está en rojo.","La luz roja ilumina unas huellas que van en dirección opuesta a la figura."]},
+        {"id":"platform","type":"puzzle","day":14,"title":"Andén 18:42","body":"El último tren se anuncia con tu voz. El altavoz repite tres palabras justo cuando las agujas del reloj se separan.","views":["El panel se congela a las 18:42. El anuncio en Vigilia termina con «permanezca en el andén».","Los rieles terminan en el aire. El altavoz de la Deriva dice «cruce cuando callen». En ambos lados hay el mismo silencio entre anuncios."],"question":"¿En qué momento puedes cruzar?","options":["En la pausa de ambos anuncios","A las 18:42 en punto","Mientras la voz dice «cruce»"],"answer":0,"reward":"last_notice"},
+        {"id":"inspector","type":"battle","day":27,"title":"El pasajero que falta","body":"Una figura con uniforme perfora un boleto vacío. Levanta la vista. En la perforación ves el lugar exacto donde estabas antes de caer.","enemy":"desfase"},
+        {"id":"carriage","type":"choice","day":44,"title":"El último vagón","body":"Hay alguien atrapado en el vagón suspendido. En Vigilia, nadie ocupa ese asiento. Alguien desde la oscuridad dice tu nombre antes de que puedas decirlo tú.","options":["Sujetar la puerta y sacar a la persona","Dejar una señal y buscar el desvío"],"outcomes":["Una mano helada se aferra a la tuya. Antes de perderse entre las luces, la persona te devuelve el boleto con un nombre escrito al revés.","Dibujas un círculo partido en la puerta. En el reflejo de la ventana, alguien del otro lado hace lo mismo."],"rewards":["shelter","signal"]},
+        {"id":"undertrack","type":"battle","day":67,"art":"battle","title":"El túnel de las voces","body":"Cada paso devuelve un eco de una frase que todavía no has pronunciado. Cuando te detienes, el eco sigue avanzando.","enemy":"witness"},
+        {"id":"conductor","type":"battle","day":91,"title":"El revisor de ausencias","body":"Sobre las vías, el revisor corta los nombres de los boletos usados. Te muestra el tuyo. En el reverso hay una dirección escrita con tu letra.","enemy":"conductor","reward":"return_path"}
+      ],
+      "side": [
+        {"id":"booth","type":"trace","day":7,"cost":5,"art":"room","title":"La cabina sin línea","body":"La cabina suena aunque el cable acaba a mitad de la pared.","views":["Al otro lado del teléfono alguien deja la llave bajo una taza.","Aquí la taza conserva el calor de una mano."],"reward":"stillness"},
+        {"id":"shop","type":"battle","day":33,"cost":7,"art":"earth","title":"El escaparate vacío","body":"Los maniquíes miran hacia la calle. Uno respira y el vidrio se empaña desde tu lado.","enemy":"ash","reward":"rupture"},
+        {"id":"lost_property","type":"choice","day":52,"cost":6,"art":"room","title":"Objetos extraviados","body":"En el mostrador descansa un abrigo con un boleto sin destino.","options":["Guardar el boleto","Devolverlo al bolsillo"],"outcomes":["El papel conserva un número que aparece cada vez que se moja.","Al dejarlo, encuentras una costura que imita una pequeña brújula."],"rewards":["afterimage","repair"]}
+      ]
+    },
+    {
+      "name": "La ciudad suspendida", "final_day": 200, "art": "suspended",
+      "scenes": [
+        {"id":"horizon","type":"trace","day":101,"title":"Sobre la ciudad","body":"Las calles cuelgan del cielo como edificios a medio recordar. En una ventana alguien riega una planta. El agua cae hacia arriba.","views":["Se encienden cinco ventanas con unos segundos de diferencia. La quinta queda encendida.","El agua asciende hacia la quinta ventana y luego desaparece sin dejar humedad."]},
+        {"id":"elevator","type":"puzzle","day":118,"title":"Ascensor sin edificio","body":"El ascensor lleva semanas esperando con las puertas abiertas. Alguien raspó uno de los números con una llave.","views":["El quinto piso aparece en el panel de la portería. Está marcado como bloqueado por reparaciones.","El cinco raspado del ascensor deja ver una flecha vertical. Todos los números intactos llevan al mismo pasillo."],"question":"¿Qué destino solo puedes alcanzar desde la Deriva?","options":["El suelo de la portería","El quinto piso raspado","El primer número intacto"],"answer":1,"reward":"fold"},
+        {"id":"bridge","type":"battle","day":132,"title":"El puente invertido","body":"La baranda sostiene una calle entera por los bordes. En el centro del puente, un Eco cae hacia ti desde abajo.","enemy":"ash"},
+        {"id":"beacon","type":"choice","day":149,"title":"La frecuencia prestada","body":"Un receptor recoge una frase de la persona del vagón. El faro solo tiene energía para sostener una frecuencia hasta el amanecer.","options":["Orientar el faro hacia el refugio","Mantener el canal abierto a Vigilia"],"outcomes":["Aparecen pequeñas luces al pie de los edificios. Alguien responde desde una ventana en la que nunca viste a nadie.","La frecuencia trae una respiración conocida. Luego, detrás de ella, se oye una segunda respiración que espera a que termines."],"rewards":["beacon","anchor"]},
+        {"id":"gallery","type":"battle","day":169,"art":"lives","title":"Galería de vidas prestadas","body":"En cada sala reconoces una decisión que tomaste. Al final hay un marco todavía vacío, a la altura de tus ojos.","enemy":"witness","reward":"echo"},
+        {"id":"custodian","type":"battle","day":191,"title":"El custodio del balcón","body":"Una sombra recoge las calles antes del amanecer. Empieza por las que ya recorriste. A tu espalda, una ventana se enciende y te deja ver el camino de vuelta.","enemy":"custodian","reward":"uncharted"}
+      ],
+      "side": [
+        {"id":"greenhouse","type":"trace","day":108,"cost":6,"title":"Invernadero en el aire","body":"Un árbol crece alrededor de su propia sombra.","views":["La maceta está agrietada del lado de la ventana.","Al tocar la grieta descubres que las raíces sostienen la maceta desde afuera."],"reward":"regrowth"},
+        {"id":"rooftop","type":"battle","day":141,"cost":8,"title":"La azotea sin cielo","body":"La antena apunta a un lugar donde no quedan estrellas. Un Desfase intenta cambiar su dirección.","enemy":"desfase","reward":"second_wind"},
+        {"id":"window","type":"choice","day":163,"cost":7,"art":"room","title":"La ventana encendida","body":"Quien vive ahí te ofrece dos cosas que sacó del mismo cajón.","options":["Aceptar el mapa sin tinta","Aceptar la llave sin dientes"],"outcomes":["Solo puedes leer el mapa cuando estás a punto de cerrarlo.","La llave gira cuando la puerta está abierta."],"rewards":["survey","threshold"]}
+      ]
+    },
+    {
+      "name": "La puerta de vuelta", "final_day": 300, "art": "threshold",
+      "scenes": [
+        {"id":"room","type":"trace","day":201,"art":"room","title":"La habitación intacta","body":"Tu almohada todavía tiene el hueco de tu cabeza. En la mesita hay un vaso que alguien acaba de llenar. Antes de acercarte, oyes que lo dejan sobre la mesa.","views":["La persona que lleva tu cara coloca el vaso junto a la lámpara y deja la puerta abierta.","El círculo húmedo del vaso aparece al otro lado de la puerta. En la alfombra ves tus propias pisadas de salida."]},
+        {"id":"door","type":"puzzle","day":218,"title":"La habitación que da a la calle","body":"Por la rendija de tu puerta entra la luz del semáforo. La madera guarda marcas de llaves que ya habías perdido.","views":["Las huellas de Vigilia llegan hasta la puerta desde el pasillo.","En la Deriva, las marcas de las llaves salen de la habitación. El reflejo del vaso tiembla cuando alguien se acerca desde la calle."],"question":"¿Dónde debes esperar para encontrar ambos recorridos?","options":["En la cama","En la calzada","En el umbral"],"answer":2,"reward":"open_door"},
+        {"id":"double","type":"battle","day":236,"art":"battle","title":"Una vida con tu nombre","body":"El Testigo repite la forma en que sujetaste el boleto por primera vez. Acaba de aprender a mirarte con tus ojos.","enemy":"witness","reward":"afterglow"},
+        {"id":"zero","type":"trace","day":248,"art":"zero","title":"Del otro lado de la voz","body":"Cero inclina la cabeza. Durante un instante, el humo se hunde en el vaso junto a tu cama. «¿Recuerdas haber cerrado la puerta?» Cuando te vuelves, ya no queda nadie a quien responder.","views":["Oyes el tren que creías haber dejado atrás. Esta vez, el anuncio sale de la habitación.","El humo toma tu forma durante medio segundo. La silueta da un paso antes de que tú decidas moverte."]},
+        {"id":"unwitness","type":"battle","day":274,"title":"El Testigo del umbral","body":"Algo conserva las pisadas de todos los que llegan a la puerta. Cada vez que se mueve, desaparece el tramo de calle que acaba de dejar atrás.","enemy":"threshold_guard"},
+        {"id":"return","type":"choice","day":292,"title":"La luz cambia","body":"Ves a la persona con tu rostro detenerse en el cruce. Está mirando la ventana que dejaste abierta. Tienes tiempo para hacer un gesto antes de que cambie el semáforo.","options":["Cruzar hacia Vigilia","Quedarme aquí y responder a la luz","Dejar un paso abierto entre los dos lados"],"outcomes":["Cruzas. Por la mañana hay dos vasos en la mesa. Al levantar el tuyo, ves que debajo alguien dejó el boleto.","Levantas la mano desde la Deriva. Del otro lado, junto al semáforo, la persona repite tu gesto y continúa su camino.","La puerta abre hacia los dos lados. Alguien atraviesa el umbral desde la calle y deja una luz encendida para quien venga detrás."],"rewards":["","",""],"ending":true}
+      ],
+      "side": [
+        {"id":"photograph","type":"trace","day":207,"cost":6,"art":"lives","title":"El negativo velado","body":"Encuentras una foto recién tomada con una fecha de otro año.","views":["La foto encuadra la calle tras la lluvia, completamente vacía.","En el negativo hay cinco huellas de zapatos. Una coincide con la tuya."],"reward":"witness_mark"},
+        {"id":"alley","type":"battle","day":242,"cost":7,"art":"earth","title":"El callejón que recuerda","body":"Cada puerta abre a la misma noche. Un Eco mantiene la última cerrada con ambas manos.","enemy":"ash","reward":"continuance"},
+        {"id":"glass","type":"choice","day":264,"cost":8,"art":"room","title":"Un vaso lleno","body":"Alguien dejó dos vasos en la mesa. El primero tiene una grieta al borde. El segundo conserva tu huella.","options":["Llevar el vaso agrietado","Llevar el vaso con mi huella"],"outcomes":["El vaso resiste el viaje y el agua sigue en él.","La huella desaparece en cuanto lo tomas. Cuando lo apoyas, vuelve a aparecer."],"rewards":["last_guard","reflection"]}
+      ]
+    }
+  ],
+  "enemies": {
+    "desfase":{"name":"Desfase","sprite":0,"hp":29,"intents":[["Impacto anunciado",10,"strike"],["Interferencia",5,"drain"],["Ruido defensivo",5,"ward"]]},
+    "witness":{"name":"Testigo de sombra","sprite":1,"hp":36,"intents":[["Recolectar ecos",7,"ward"],["Golpe reflejado",13,"strike"],["Mirada fija",6,"drain"]]},
+    "ash":{"name":"Eco de ceniza","sprite":2,"hp":34,"intents":[["Viento de ceniza",8,"strike"],["Esconderse en el polvo",7,"ward"],["Vaciar el aire",9,"drain"]]},
+    "conductor":{"name":"Revisor de ausencias","sprite":0,"hp":52,"intents":[["Cortar el boleto",14,"strike"],["Luz de inspección",7,"drain"],["Cerrar el andén",11,"ward"]]},
+    "custodian":{"name":"Custodio del balcón","sprite":1,"hp":64,"intents":[["Recoger la calle",17,"strike"],["Oscurecer las ventanas",10,"drain"],["Suspender el puente",14,"ward"]]},
+    "threshold_guard":{"name":"Testigo del umbral","sprite":2,"hp":77,"intents":[["Borrar la última calle",19,"strike"],["Tomar prestada tu voz",12,"drain"],["Cerrar ambos lados",16,"ward"],["Repetir la caída",15,"strike"]]}
+  }
+}

@@ -25,3 +25,10 @@
 - `assets/characters/identity/` contiene capas pintadas independientes. El editor guarda los índices y tintes del perfil para reconstruir la misma identidad en las pantallas de presentación.
 - `assets/characters/combat/` contiene tres imágenes por actor. Las vistas de combate utilizan las poses pintadas propias del Pilar seleccionado. La personalización por capas se utiliza en el editor y las preportadas.
 - `assets/backgrounds/battle.webp` es la arena urbana pintada de la demostración. `scripts/ui/battle_stage.gd` coordina poses, desplazamiento y efectos de cada actor.
+
+
+## La expedición de x0.2.0
+
+- `station.webp`, `suspended.webp` y `threshold.webp` son nuevas ilustraciones generadas para el andén, la ciudad suspendida y el cruce final. El fondo de algunas escenas cambia al alternar entre Vigilia y Deriva.
+- `data/expeditions.json` reúne la campaña original de tres capítulos, nueve desvíos, acertijos, encuentros y decisiones.
+- `data/expedition_cards.json` contiene las 33 cartas que se juegan en la campaña. La colección de 45 fichas de las primeras iteraciones sigue disponible en el archivo histórico de diseños.

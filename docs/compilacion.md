@@ -28,11 +28,11 @@ El ejecutable de prueba se distribuye sin firma de código.
 ```sh
 mkdir -p build
 godot --headless --editor --path . --import
-godot --headless --path . --export-debug Android build/A-la-Deriva-Origen-x0.1.1-Android.apk
-apksigner verify --verbose build/A-la-Deriva-Origen-x0.1.1-Android.apk
+godot --headless --path . --export-debug Android build/A-la-Deriva-Origen-x0.2.0-Android.apk
+apksigner verify --verbose build/A-la-Deriva-Origen-x0.2.0-Android.apk
 ```
 
-La clave de depuración de la prueba es local. La revisión x0.1.1 utiliza el mismo identificador de aplicación y la misma clave de prueba de x0.1. El código de versión se incrementó a 2 para conservar los datos locales al instalar la actualización.
+La clave de depuración de la prueba es local. La revisión x0.2.0 utiliza el mismo identificador y la clave de prueba de x0.1.1. El código de versión pasó a 3. Android requiere el permiso de red para el cooperativo local.
 
 ## Pruebas automáticas
 
@@ -43,3 +43,17 @@ XDG_DATA_HOME="$(mktemp -d)" godot --headless --path . --script tests/smoke.gd -
 ```
 
 Para verificar los recursos pintados y las poses de combate, ejecuta `godot --headless --path . --script tests/sprites.gd -- --touch-preview`.
+
+
+Prueba la campaña completa y sus guardados con datos temporales.
+
+```sh
+XDG_DATA_HOME="$(mktemp -d)" godot --headless --path . --script tests/expedition.gd
+```
+
+Para probar LAN, ejecuta el anfitrión en una terminal y el invitado en otra. Cada proceso conserva sus datos en una ruta temporal independiente.
+
+```sh
+XDG_DATA_HOME="$(mktemp -d)" godot --headless --path . --script tests/expedition_lan.gd -- --host
+XDG_DATA_HOME="$(mktemp -d)" godot --headless --path . --script tests/expedition_lan.gd
+```

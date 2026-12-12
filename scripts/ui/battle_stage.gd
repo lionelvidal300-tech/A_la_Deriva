@@ -12,6 +12,7 @@ var pose: int = 0
 var enemy_pose: int = 0
 var progress: float = 0.0
 var cue: int = 0
+var backdrop: String = "battle"
 var art: Texture2D
 var frames: Dictionary = {}
 var last_phases: Array[int] = []
@@ -20,7 +21,7 @@ var facing: float = 1.0
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
-	var path := "res://assets/backgrounds/battle.webp"
+	var path := "res://assets/backgrounds/"+backdrop+".webp"
 	if not ResourceLoader.exists(path):
 		path = "res://assets/backgrounds/lobby.webp"
 	art = load(path) as Texture2D

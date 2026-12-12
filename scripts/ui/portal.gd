@@ -66,12 +66,12 @@ func lobby() -> Control:
 	var entries: Array = [
 		["Campaña","campaign"],["Multijugador LAN","lan"],
 		["Crear identidad" if State.profile.is_empty() else "Mi personaje",my_path],["Los Cinco Pilares","pillars"],
-		["Combate 2D","combat"],["Archivo de cartas","archive"],
+		["Galería de combate","combat"],["Archivo de cartas","archive"],
 		["Ajustes","settings"],["Créditos","credits"]
 	]
 	for pair: Array in entries:
 		var button: Button = app.go(pair[0],pair[1],64)
-		if pair[1] == my_path:
+		if pair[1] == "campaign":
 			Kit.primary(button)
 		menu.add_child(button)
 	navigation.add_child(menu)

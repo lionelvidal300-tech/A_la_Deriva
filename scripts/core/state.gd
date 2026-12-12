@@ -2,7 +2,7 @@ extends Node
 
 signal updated
 
-const VERSION := "x0.1.1"
+const VERSION := "x0.2.0"
 const PROGRESS := "user://origen.json"
 const TEMP := "user://origen.tmp"
 const BACKUP := "user://origen.bak"
@@ -21,7 +21,7 @@ const AVATAR := {
 	"clothing_color": 0, "accessory": 0, "aura": 2, "glow": 0.55, "pose": 0
 }
 const FEATURES := {"intro": true, "profile": true, "archive": true, "settings": true, "preview": true,
-	"campaign": false, "combat": false, "lan": false, "exploration": false, "travel": false, "rewards": false}
+	"campaign": true, "combat": true, "lan": true, "exploration": true, "travel": true, "rewards": true}
 const BUSES := { "master": "Master", "music": "Música", "effects": "Efectos", "interface": "Interfaz", "narration": "Narración" }
 var settings: Dictionary = DEFAULTS.duplicate()
 var profile: Dictionary = {}

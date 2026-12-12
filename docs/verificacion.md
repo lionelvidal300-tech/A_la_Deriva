@@ -1,3 +1,18 @@
+# La ciudad en pausa · x0.2.0
+
+| Área | Verificación |
+| --- | --- |
+| Campaña individual | Cinco partidas automatizadas, una por Pilar. Alcanzan los tres desenlaces en el día 300. Una recorre también los nueve desvíos. |
+| Combate | Turnos, carga de Resonancia, gasto de energía, efectos de cartas y derrotas recuperables dentro de la simulación. Rechazo de índices y movimientos inválidos. |
+| Guardado | Relectura, ranuras independientes y recuperación de la copia anterior al invalidar el archivo principal. |
+| Red local | Dos procesos nativos conectados por ENet en loopback. Rechazo de Pilar duplicado, anotación remota, alternancia de turnos, carta del invitado, guardado en el anfitrión y reconexión. |
+| Interfaz | 34 rutas previas. Nuevas vistas del selector, andén, pistas, rutas, diario, mazo, combate y sala en 1280 × 720, 1440 × 900 y 1500 × 675, con escala normal y al 125 %. Se revisaron escritorio y modo táctil en Linux. |
+| Exportación | APK de prueba firmado y ejecutable Windows x64. La ejecución en Android físico y Windows físico queda pendiente. |
+
+La campaña usa escenas y desvíos seleccionables. Los 300 días son el calendario de la historia. El cooperativo admite dos participantes en red local. Las ilustraciones de combate se basan en el Pilar elegido. El editor conserva la identidad ilustrada para el lobby y las pantallas de presentación.
+
+## Revisiones anteriores
+
 # Revisión de interfaces x0.1.1
 
 - Se fijó la actividad Android en horizontal desde el manifiesto y se volvió a solicitar ese modo al iniciar y al recuperar la aplicación. El título cinematográfico se compone en una sola línea y el arranque permite omitir la transición.
